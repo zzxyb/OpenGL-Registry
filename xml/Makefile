@@ -28,6 +28,7 @@ GLHEADERS  = $(API)/GL/glext.h \
 	     $(API)/GLES3/gl3.h \
 	     $(API)/GLES3/gl31.h \
 	     $(API)/GLES3/gl32.h \
+	     $(API)/GLES3/gl33.h \
 	     $(API)/GLSC2/glsc2.h \
 	     $(API)/GLSC2/glsc2ext.h
 

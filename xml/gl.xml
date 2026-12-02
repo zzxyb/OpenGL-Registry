@@ -60,6 +60,24 @@ typedef unsigned int GLhandleARB;
         <type>typedef void (<apientry/> *<name>GLDEBUGPROCKHR</name>)(GLenum source,GLenum type,GLuint id,GLenum severity,GLsizei length,const GLchar *message,const void *userParam);</type>
 
             <!-- Vendor extension types -->
+        <type>typedef struct {
+    GLint x, y;
+    GLsizei width, height;
+} <name>GLClearRect</name>;</type>
+        <type>typedef struct {
+    GLenum buffer;
+    GLint drawbuffer;
+    GLenum color_type;
+    union {
+        GLfloat f[4];
+        GLint i[4];
+        GLuint ui[4];
+        struct {
+            GLfloat depth;
+            GLint stencil;
+        } depth_stencil;
+    } value;
+} <name>GLClearAttachments</name>;</type>
         <type>typedef void (<apientry/> *<name>GLDEBUGPROCAMD</name>)(GLuint id,GLenum category,GLenum severity,GLsizei length,const GLchar *message,void *userParam);</type>
         <type>typedef unsigned short <name>GLhalfNV</name>;</type>
         <type requires="GLintptr">typedef GLintptr <name>GLvdpauSurfaceNV</name>;</type>
@@ -8474,6 +8492,13 @@ typedef unsigned int GLhandleARB;
             <param group="PixelFormat"><ptype>GLenum</ptype> <name>format</name></param>
             <param group="PixelType"><ptype>GLenum</ptype> <name>type</name></param>
             <param len="COMPSIZE(format,type)">const void *<name>data</name></param>
+        </command>
+        <command>
+            <proto>void <name>glClearAttachments</name></proto>
+            <param><ptype>GLsizei</ptype> <name>attachment_count</name></param>
+            <param len="attachment_count">const <ptype>GLClearAttachments</ptype> *<name>attachments</name></param>
+            <param><ptype>GLsizei</ptype> <name>rect_count</name></param>
+            <param len="rect_count">const <ptype>GLClearRect</ptype> *<name>rects</name></param>
         </command>
         <command>
             <proto>void <name>glClearBufferfi</name></proto>
@@ -33839,6 +33864,15 @@ typedef unsigned int GLhandleARB;
     </feature>
 
 
+    <!-- Proposed version for the glClearAttachments core API. -->
+    <feature api="gl" name="GL_VERSION_4_7" number="4.7">
+        <require>
+            <type name="GLClearRect"/>
+            <type name="GLClearAttachments"/>
+            <command name="glClearAttachments"/>
+        </require>
+    </feature>
+
     <!-- SECTION: OpenGL ES 1.0/1.1 API interface definitions. -->
     <feature api="gles1" name="GL_VERSION_ES_CM_1_0" number="1.0">
         <require comment="Not used by the API, for compatibility with old gl.h">
@@ -36234,6 +36268,15 @@ typedef unsigned int GLhandleARB;
             <command name="glVertexAttrib4fv"/>
             <command name="glVertexAttribPointer"/>
             <command name="glViewport"/>
+        </require>
+    </feature>
+
+    <!-- Proposed version for the glClearAttachments OpenGL ES core API. -->
+    <feature api="gles2" name="GL_ES_VERSION_3_3" number="3.3">
+        <require>
+            <type name="GLClearRect"/>
+            <type name="GLClearAttachments"/>
+            <command name="glClearAttachments"/>
         </require>
     </feature>
 

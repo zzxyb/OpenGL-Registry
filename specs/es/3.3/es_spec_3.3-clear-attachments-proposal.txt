@@ -1,0 +1,99 @@
+Proposed OpenGL ES 3.3 specification change
+========================================
+
+Status
+
+    Proposal for OpenGL ES. Version 3.3 is a proposed target. The
+    editorial baseline is OpenGL ES 3.2.
+
+Add to Section 15.2.3.1, "Clearing Individual Buffers"
+
+    The command
+
+        void ClearAttachments(sizei attachment_count,
+                              const GLClearAttachments *attachments,
+                              sizei rect_count, const GLClearRect *rects);
+
+    clears each of attachment_count attachment descriptions in every one
+    of rect_count rectangles of the current draw framebuffer. The arrays
+    are read from client memory. If both counts are nonnegative and
+    either is zero, the command has no effect and accesses neither array.
+
+    The C types for the attachment and rectangle descriptions are:
+
+        typedef struct {
+            GLint x, y;
+            GLsizei width, height;
+        } GLClearRect;
+
+        typedef struct {
+            GLenum buffer;
+            GLint drawbuffer;
+            GLenum color_type;
+            union {
+                GLfloat f[4];
+                GLint i[4];
+                GLuint ui[4];
+                struct {
+                    GLfloat depth;
+                    GLint stencil;
+                } depth_stencil;
+            } value;
+        } GLClearAttachments;
+
+    A rectangle's x and y are measured in framebuffer pixels from
+    the lower-left corner, independent of any clip origin setting. Its lower
+    bounds are inclusive and its upper bounds are exclusive. Only
+    pixels within the framebuffer bounds are affected. Rectangles
+    with zero width or height have no effect.
+
+    For COLOR, drawbuffer selects DRAW_BUFFERi, where i is drawbuffer.
+    FLOAT selects value.f for floating-point or normalized destinations.
+    INT selects value.i for signed integer destinations. UNSIGNED_INT
+    selects value.ui for unsigned integer destinations. The elements
+    are red, green, blue, and alpha in order. A draw buffer set to NONE
+    has no effect.
+
+    For DEPTH, STENCIL, and DEPTH_STENCIL, drawbuffer must be zero and
+    color_type is ignored. DEPTH uses value.depth_stencil.depth and
+    STENCIL uses value.depth_stencil.stencil. DEPTH_STENCIL uses both.
+    An absent depth or stencil buffer has no effect on that aspect.
+
+    The command follows the clear conversion and per-fragment operations
+    of the corresponding ClearBuffer command. Each input rectangle supplies
+    the scissor region for its clear, independent of the current scissor
+    state. The clear enables all write-mask bits for the selected buffer.
+    The command changes no context state.
+
+    Attachments are processed in array order. If more than one record
+    affects the same buffer, later records take effect after earlier
+    records. Validate the entire batch before changing any framebuffer
+    contents.
+
+Errors
+
+    INVALID_VALUE is generated if either count is negative, if either
+    pointer is null for a nonempty batch, if any rectangle has negative
+    width or height, if a color drawbuffer is outside
+    [0, MAX_DRAW_BUFFERS), or if a non-color drawbuffer is nonzero.
+
+    INVALID_ENUM is generated if buffer is not COLOR, DEPTH, STENCIL,
+    or DEPTH_STENCIL, or if color_type for a COLOR record is not FLOAT,
+    INT, or UNSIGNED_INT.
+
+    INVALID_FRAMEBUFFER_OPERATION is generated if the draw framebuffer
+    is incomplete.
+
+    INVALID_OPERATION is generated if the draw framebuffer is layered
+    or a selected color destination has a component type incompatible
+    with color_type.
+
+Interactions with NV_conditional_render
+
+    ClearAttachments is subject to conditional rendering in the same
+    manner as ClearBuffer* when NV_conditional_render is supported.
+
+Interactions with OVR_multiview
+
+    INVALID_OPERATION is generated when the draw framebuffer has a
+    multiview attachment with more than one view.

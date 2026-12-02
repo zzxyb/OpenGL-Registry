@@ -32,7 +32,7 @@ extern "C" {
 #define GLAPI extern
 #endif
 
-#define GL_GLEXT_VERSION 20260803
+#define GL_GLEXT_VERSION 20261202
 
 #include <KHR/khrplatform.h>
 
@@ -2859,6 +2859,32 @@ GLAPI void APIENTRY glMultiDrawElementsIndirectCount (GLenum mode, GLenum type, 
 GLAPI void APIENTRY glPolygonOffsetClamp (GLfloat factor, GLfloat units, GLfloat clamp);
 #endif
 #endif /* GL_VERSION_4_6 */
+
+#ifndef GL_VERSION_4_7
+#define GL_VERSION_4_7 1
+typedef struct {
+    GLint x, y;
+    GLsizei width, height;
+} GLClearRect;
+typedef struct {
+    GLenum buffer;
+    GLint drawbuffer;
+    GLenum color_type;
+    union {
+        GLfloat f[4];
+        GLint i[4];
+        GLuint ui[4];
+        struct {
+            GLfloat depth;
+            GLint stencil;
+        } depth_stencil;
+    } value;
+} GLClearAttachments;
+typedef void (APIENTRYP PFNGLCLEARATTACHMENTSPROC) (GLsizei attachment_count, const GLClearAttachments *attachments, GLsizei rect_count, const GLClearRect *rects);
+#ifdef GL_GLEXT_PROTOTYPES
+GLAPI void APIENTRY glClearAttachments (GLsizei attachment_count, const GLClearAttachments *attachments, GLsizei rect_count, const GLClearRect *rects);
+#endif
+#endif /* GL_VERSION_4_7 */
 
 #ifndef GL_ARB_ES2_compatibility
 #define GL_ARB_ES2_compatibility 1

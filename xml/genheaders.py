@@ -61,6 +61,7 @@ gles2onlyPat      = r'2\.[0-9]'
 gles2through30Pat = r'2\.[0-9]|3\.0'
 gles2through31Pat = r'2\.[0-9]|3\.[01]'
 gles2through32Pat = r'2\.[0-9]|3\.[012]'
+gles2through33Pat = r'2\.[0-9]|3\.[0123]'
 es1CorePat        = makeREstring(es1CoreList)
 # Extensions in old glcorearb.h but not yet tagged accordingly in gl.xml
 glCoreARBPat      = None
@@ -302,6 +303,25 @@ buildList = [
         protectFeature    = protectFeature,
         protectProto      = protectProto,
         protectProtoStr   = 'GL_GLEXT_PROTOTYPES',
+        apicall           = 'GL_APICALL ',
+        apientry          = 'GL_APIENTRY ',
+        apientryp         = 'GL_APIENTRYP '),
+    # GLES 3.3 API - GLES3/gl33.h
+    CGeneratorOptions(
+        filename          = '../api/GLES3/gl33.h',
+        apiname           = 'gles2',
+        profile           = 'common',
+        versions          = gles2through33Pat,
+        emitversions      = allVersions,
+        defaultExtensions = None,                   # No default extensions
+        addExtensions     = None,
+        removeExtensions  = None,
+        prefixText        = prefixStrings + gles3PlatformStrings + apiEntryPrefixStrings + glesProtoPrefixStrings + genDateCommentString,
+        genFuncPointers   = True,
+        protectFile       = protectFile,
+        protectFeature    = protectFeature,
+        protectProto      = 'nonzero',              # Core ES API functions are in the static link libraries
+        protectProtoStr   = 'GL_GLES_PROTOTYPES',
         apicall           = 'GL_APICALL ',
         apientry          = 'GL_APIENTRY ',
         apientryp         = 'GL_APIENTRYP '),
